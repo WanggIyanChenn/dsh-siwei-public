@@ -1,4 +1,4 @@
-# dsh-siwei（思维工艺）
+# dsh-siwei（思维工艺 / Ars Cogitandi）
 
 思维工艺每日 DEMO 生产线的看板：把选题目录的阶段状态、中间件与成品收进 DSH 侧栏的一页，点一下就能开一条新生产线。
 
@@ -104,7 +104,9 @@ dsh-siwei/
 
 ## 版本
 
-0.1.2 · 2026-12 · 作者 Hsu_Huanyi · MITNC-1.0（MIT + NO CLAUDE License）
+0.1.3 · 2026-12 · 作者 Hsu_Huanyi · MITNC-1.0（MIT + NO CLAUDE License）
+
+英文显示名：Ars Cogitandi（拉丁文，意为“思考的艺术”）。
 
 ## 许可
 
