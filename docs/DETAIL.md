@@ -1,36 +1,41 @@
-# Siwei
+## 状态标记（0.1.1）
 
-A read-only board for pipelines that write a piece in stages. Each run leaves a
-`pipeline_state.json` next to its artifacts; this plugin reads those files and
-shows the shape of the work without ever advancing it.
+- 每条记录从 `pipeline_state.json` 读 `state`：active / completed / suspended / terminated。
+- 旧台账 `halted` 归一为 suspended；E 成稿且无状态时归一为 completed。
+- 手动改状态只写 `state` 与原因，不改 A–E 阶段产物；面板仍不推进流水线。
+- 状态筛选在记录列表右侧，状态标记在每条记录主题后。
 
-## What it shows
+# 思维工艺
 
-- A sidebar entry opens the board in the main area.
-- One card per production line: whether its directory exists, how far the latest
-  run got, and which of the five stages (A–E) are done.
-- A reverse-chronological list of recent runs, including halted ones and why.
-- A button that opens a new conversation with the starter prompt already in the
-  composer — it is never sent for you.
+一个只读的看板：把工作区里 `思维工艺/` 下的每日 DEMO 生产线状态（`pipeline_state.json` 与成品）汇总成进度条和列表，点一下就能开一条新生产线。
 
-## What it does not do
+## 它做什么
 
-- It never advances a stage. Stage transitions belong to the pipeline's own
-  scripts and checkpoints.
-- It does not bundle skills; they load from the harness skill directories.
-- It does not edit the ledger. There is no "mark done" button, so no way to skip
-  a checkpoint from the UI.
+- 侧栏「思维工艺」入口，主区域是一页看板
+- 一张线卡：目录在不在、最近一条跑到哪、A–E 五个阶段点亮了几格
+- 选题目录按日期倒序列出（`人工选题/` 与 `自动选题/`），标出中止的记录与已有产物
+- 成品出口 `Demo/`、`交付版/` 里的文件也列出来，算同一批记录
+- 点「跑今天的生产线」把 `/siwei-pipeline 跑今天的生产线` 填进新对话的输入框（不自动发送）
+- 给模型一个 `siwei_status` 工具，返回同样的状态文本
 
-## Layout it expects
+## 目录约定
 
 ```
-<workspace>/
-  思维工艺/每日DEMO/
-    <YYYY-MM-DD>_<topic>/
-      pipeline_state.json
-      中间件/A_hotspots.json
-      ...
+思维工艺/
+├─ 人工选题/<日期>_<选题>/   手动开的题（目录里放 pipeline_state.json 与中间件）
+├─ 自动选题/<日期>_<选题>/   定时任务开的题，结构相同
+├─ Demo/                    毛坯成品
+└─ 交付版/                   发布件
 ```
 
-`config.workspace` points at the workspace root; the daily runs live under
-`思维工艺/每日DEMO/`. Change `lib/lines.js` if your pipeline uses another layout.
+两种日期写法都认：`2026-11-15-选题` 与 `选题_20261115`。`pipeline_state.json` 缺失的选题目录照样列出来（标成没有台账），不会凭空消失。
+
+## 它不做什么
+
+- 不推进流水线。阶段推进、中间件写盘、检查点判断都由 `siwei-pipeline` 技能和它的 `scripts/pipeline.py` 负责，这个插件只读。
+- 不复制技能。技能仍然从使用者本地的技能目录加载，插件不打包第二份。
+- 不改台账。面板上没有「标记完成」这类按钮，避免绕过技能的检查点。
+
+## 配置
+
+`config.workspace` 指向工作区根目录，默认取进程 cwd。生产线的根目录固定是 `<workspace>/思维工艺/`。

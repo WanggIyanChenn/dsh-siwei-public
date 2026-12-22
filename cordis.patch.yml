@@ -1,0 +1,12 @@
+# dsh-siwei —— 思维工艺：每日 DEMO 生产线的阶段面板。
+# 这是组合包的 patch 声明，必须随包发布；package.json 的 dsh.bundle.patch 指的就是它。
+# 这里不写死本机绝对路径：workspace 省略时取 DSH 进程的当前工作目录。
+# 想在别处指定别的根目录，在自己的 profile 层按 id 覆盖 config 即可：
+#   - id: dsh-siwei
+#     name: dsh-siwei
+#     config:
+#       workspace: '/path/to/your/workspace'
+- insert:
+    - id: dsh-siwei
+      name: dsh-siwei
+      config: {}

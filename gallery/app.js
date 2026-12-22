@@ -1,5 +1,10 @@
 const $ = (id) => document.getElementById(id)
 
+const STATUS_LABEL = {
+  active: '进行中', completed: '已完成', suspended: '已中止', terminated: '已终结',
+}
+let currentRuns = []
+
 function toast(message) {
   const el = $('toast')
   el.textContent = message
@@ -34,11 +39,10 @@ function renderLines(lines) {
 
     const status = document.createElement('div')
     status.className = 'status'
-    if (!line.available) status.textContent = '目录还没建'
-    else if (line.id !== 'siwei') status.textContent = '已接目录 · 阶段台账待定义'
+    if (!line.available) status.textContent = `目录还没建（${line.root}）`
     else if (line.runCount === 0) status.textContent = '还没跑过'
     else if (line.active) status.textContent = `进行中：${line.active.topic || line.active.name}（${line.active.current}）`
-    else status.textContent = `已完成 ${line.runCount} 天`
+    else status.textContent = `${line.runCount} 条记录，没有卡住的`
     card.append(status)
 
     if (line.stages.length) {
@@ -47,7 +51,8 @@ function renderLines(lines) {
       for (const stage of line.stages) {
         const dot = document.createElement('i')
         dot.className = 'dot'
-        const state = line.active ? line.active.done.includes(stage) ? 'done' : stage === line.active.current ? 'current' : '' : ''
+        const doneNow = (line.active && line.active.done) || []
+        const state = line.active ? doneNow.includes(stage) ? 'done' : stage === line.active.current ? 'current' : '' : ''
         if (state) dot.classList.add(state)
         dot.title = `${stage} ${line.stageLabels[stage] || ''}`
         dots.append(dot)
@@ -56,7 +61,7 @@ function renderLines(lines) {
     }
 
     const action = document.createElement('button')
-    action.textContent = line.id === 'siwei' ? '跑一条' : '开一条'
+    action.textContent = '跑一条'
     action.style.marginTop = '12px'
     action.addEventListener('click', () => start(line.starter))
     card.append(action)
@@ -66,20 +71,25 @@ function renderLines(lines) {
 }
 
 function renderRuns(runs) {
+  currentRuns = runs
   const box = $('runs')
   box.textContent = ''
-  $('runs-hint').textContent = runs.length ? `${runs.length} 天有记录` : ''
-  if (!runs.length) {
+  const filter = $('status-filter').value
+  const shown = filter === 'all' ? runs : runs.filter((run) => run.status === filter)
+  $('runs-hint').textContent = shown.length === runs.length
+    ? `${runs.length} 天有记录`
+    : `${shown.length}/${runs.length} 条（${STATUS_LABEL[filter] || filter}）`
+  if (!shown.length) {
     const empty = document.createElement('div')
     empty.className = 'empty'
-    empty.textContent = '还没有跑过。点右上角「跑今天的生产线」开始第一条。'
+    empty.textContent = runs.length ? '这一栏没有记录' : '还没有跑过。点右上角「跑今天的生产线」开始第一条。'
     box.append(empty)
     return
   }
   const stages = ['A', 'B', 'C', 'D', 'E']
-  for (const run of runs) {
+  for (const run of shown) {
     const row = document.createElement('div')
-    row.className = 'run'
+    row.className = `run status-${run.status || 'active'}`
 
     const date = document.createElement('div')
     date.className = 'date'
@@ -89,14 +99,15 @@ function renderRuns(runs) {
     const topic = document.createElement('div')
     topic.className = 'topic'
     topic.textContent = run.topic || run.name
-    if (run.halted) {
-      const tag = document.createElement('span')
-      tag.className = 'tag'
-      tag.textContent = `中止 · ${run.halted}`
-      topic.append(tag)
-    }
+    const tag = document.createElement('span')
+    tag.className = `status-badge ${run.status || 'active'}`
+    tag.textContent = STATUS_LABEL[run.status] || run.status || '进行中'
+    if (run.statusReason) tag.title = run.statusReason
+    topic.append(tag)
     row.append(topic)
 
+    const tools = document.createElement('div')
+    tools.className = 'run-tools'
     const steps = document.createElement('div')
     steps.className = 'steps'
     for (const stage of stages) {
@@ -107,9 +118,46 @@ function renderRuns(runs) {
       bar.title = `${stage} ${state}`
       steps.append(bar)
     }
-    row.append(steps)
+    tools.append(steps)
+
+    const select = document.createElement('select')
+    select.className = 'status-select'
+    select.disabled = !run.hasState
+    select.title = run.hasState ? '手动改状态' : '成品文件没有台账，不能改状态'
+    for (const value of ['active', 'completed', 'suspended', 'terminated']) {
+      const opt = document.createElement('option')
+      opt.value = value
+      opt.textContent = STATUS_LABEL[value]
+      select.append(opt)
+    }
+    select.value = run.status || 'active'
+    select.addEventListener('change', () => setStatus(run, select.value))
+    tools.append(select)
+    row.append(tools)
 
     box.append(row)
+  }
+}
+
+async function setStatus(run, status) {
+  let reason = ''
+  if (status === 'suspended' || status === 'terminated') {
+    const answer = window.prompt(`${STATUS_LABEL[status]}原因（会写进台账）`, run.statusReason || '')
+    if (answer === null) return
+    reason = answer.trim()
+  }
+  try {
+    const res = await fetch('/dsh-siwei/api/status', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ rel: run.rel, status, reason }),
+    })
+    const data = await res.json()
+    if (!data.ok) throw new Error(data.error || '改状态失败')
+    toast(`已标记：${STATUS_LABEL[status]}`)
+    await load()
+  } catch (err) {
+    toast(`改状态失败：${err.message}`)
   }
 }
 
@@ -126,6 +174,7 @@ async function load() {
   }
 }
 
+$('status-filter').addEventListener('change', () => renderRuns(currentRuns))
 $('run-today').addEventListener('click', () => start('/siwei-pipeline 跑今天的生产线'))
 addEventListener('message', (event) => {
   const data = event.data

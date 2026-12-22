@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Siwei",
-    "description": "Stage ledgers, artifacts and next steps for staged writing pipelines, in one sidebar panel.",
+    "description": "The 思维工艺 daily DEMO pipeline: stage status, artifacts and next steps in one sidebar panel.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -20,7 +20,18 @@
 <section class="runs">
   <div class="runs-head">
     <h2>最近的每日 DEMO</h2>
-    <span class="hint" id="runs-hint"></span>
+    <div class="runs-tools">
+      <span class="hint" id="runs-hint"></span>
+      <label class="status-filter">状态
+        <select id="status-filter">
+          <option value="all">全部</option>
+          <option value="active">进行中</option>
+          <option value="completed">已完成</option>
+          <option value="suspended">已中止</option>
+          <option value="terminated">已终结</option>
+        </select>
+      </label>
+    </div>
   </div>
   <div id="runs"></div>
 </section>

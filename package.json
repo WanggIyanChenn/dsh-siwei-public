@@ -1,9 +1,9 @@
 {
   "name": "dsh-siwei",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
-  "description": "A read-only board for staged writing pipelines: stage ledgers, artifacts and next steps in one sidebar panel.",
+  "description": "思维工艺：把每日 DEMO 生产线的阶段台账、产物和下一步收进一个侧栏面板。",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
@@ -14,17 +14,18 @@
   "files": [
     "lib",
     "gallery",
-    "cordis.patch.yml.example",
+    "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "scripts"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "displayName": "Siwei",
-    "description": "Stage ledgers, artifacts and next steps for staged writing pipelines, in one sidebar panel.",
+    "displayName": "思维工艺",
+    "description": "思维工艺每日 DEMO 生产线：阶段台账、产物和下一步，收在一个侧栏面板里。",
     "client": {
       "platform": "web",
       "inject": []
@@ -33,10 +34,14 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT",
-  "author": "Siwei contributors",
+  "license": "LicenseRef-MITNC-1.0",
+  "author": "Hsu_Huanyi",
+  "scripts": {
+    "check-scope": "node scripts/check-scope.mjs"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WanggIyanChenn/dsh-siwei-public.git"
-  }
+    "url": "https://github.com/WanggIyanChenn/dsh-siwei-public.git"
+  },
+  "homepage": "https://github.com/WanggIyanChenn/dsh-siwei-public"
 }
