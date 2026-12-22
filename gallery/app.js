@@ -21,10 +21,9 @@ function esc(value) {
   return String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 }
 
-function renderLines(lines) {
-  const box = $('lines')
+function renderLine(line) {
+  const box = $('line')
   box.textContent = ''
-  for (const line of lines) {
     const card = document.createElement('div')
     card.className = 'card' + (line.available ? '' : ' off')
 
@@ -66,8 +65,7 @@ function renderLines(lines) {
     action.addEventListener('click', () => start(line.starter))
     card.append(action)
 
-    box.append(card)
-  }
+  box.append(card)
 }
 
 function renderRuns(runs) {
@@ -167,7 +165,7 @@ async function load() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = await res.json()
     $('workspace').textContent = data.workspace
-    renderLines(data.lines || [])
+    renderLine(data.line)
     renderRuns(data.runs || [])
   } catch (err) {
     $('workspace').textContent = '读取失败：' + String(err.message || err)

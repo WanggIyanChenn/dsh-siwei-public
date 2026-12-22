@@ -4,9 +4,9 @@
 
 ## 范围硬约束
 
-**公开版只保留「公共写作 / 思维工艺每日 DEMO」这一条线及其看板能力。** 科研线、备课线及其工具、入口和技能组均不打包；看板能力（侧栏入口、`siwei_status`、`/api/overview`、手动状态）必须保留。
+**公开版只实现「公共写作 / 思维工艺每日 DEMO」生产线及其看板能力。** 看板能力（侧栏入口、`siwei_status`、`/api/overview`、手动状态）必须保留；本仓库只包含这条生产线所需的模块、入口与技能。
 
-该约束由 `scripts/check-scope.mjs` 与 `.github/workflows/scope.yml` 检查；后续公开更新不得引入科研/备课能力或对应技能组。
+该约束由 `scripts/check-scope.mjs` 与 `.github/workflows/scope.yml` 检查；后续公开更新必须保持上述范围。
 
 
 ## 它做什么
@@ -33,9 +33,9 @@
 - `pipeline_state.json` 缺失的选题目录照样列出来，标成没有台账，不会凭空消失。
 - 阶段口径固定为 A 扫描、B 选题、C 核证、D 论证、E 成稿。
 
-## 只有这一条线
+## 范围
 
-这个插件只管思维工艺。科研、备课不属于它。
+本插件只处理思维工艺每日 DEMO 生产线的阶段看板与状态。
 
 ## 安装
 
@@ -86,7 +86,7 @@
 dsh-siwei/
 ├── lib/
 │   ├── index.js     插件入口：overview 数据与 siwei_status 工具
-│   ├── lines.js     思维工艺线定义、选题目录扫描与日期解析
+│   ├── siwei.js     思维工艺线定义、选题目录扫描与日期解析
 │   └── client.js    侧栏入口与 iframe
 ├── gallery/         看板页面（原生 HTML/CSS/JS）
 ├── locale/          中英文案
@@ -104,7 +104,7 @@ dsh-siwei/
 
 ## 版本
 
-0.1.1 · 2026-11 · 作者 Hsu_Huanyi · MITNC-1.0（MIT + NO CLAUDE License）
+0.1.2 · 2026-12 · 作者 Hsu_Huanyi · MITNC-1.0（MIT + NO CLAUDE License）
 
 ## 许可
 

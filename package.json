@@ -1,6 +1,6 @@
 {
   "name": "dsh-siwei",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "思维工艺：把每日 DEMO 生产线的阶段台账、产物和下一步收进一个侧栏面板。",

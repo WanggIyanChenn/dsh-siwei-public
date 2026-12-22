@@ -15,6 +15,7 @@ const BANNED = [
   ['research-line', /科研|dsh-research|research-pipeline|soc-sci-paper|A1_文献|B4\b/],
   ['lesson-line', /备课|lesson-pipeline|lesson_|lesson-/i],
   ['other-skill-groups', /skills[\\/]|SKILL\.md/],
+  ['multi-line-interface', /\bLINES\b|lineAvailability|data\.lines|\blines\s*:\s*\[/],
 ];
 const findings = [];
 function scanFile(rel) {
